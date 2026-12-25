@@ -3,8 +3,8 @@ import fs from 'fs'; import path from 'path'; import http from 'http'; import os
 export const root=path.join(path.dirname(fileURLToPath(import.meta.url)),'..'), assets=path.join(root,'app','assets');
 const EDGE='C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const types={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.ttf':'font/ttf'};
-export async function open({w=390,h=800,dpr=2,args=[],stub='',before='',net=true}={}){
-  const server=http.createServer((q,s)=>{ const f=path.join(assets,decodeURIComponent(q.url.split('?')[0])); if(!f.startsWith(assets)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){ s.writeHead(404); return s.end(); } s.writeHead(200,{'Content-Type':(types[path.extname(f)]||'text/plain')+'; charset=utf-8'}); s.end(fs.readFileSync(f)); }).listen(0);
+export async function open({w=390,h=800,dpr=2,args=[],stub='',before='',net=true,site=assets}={}){
+  const server=http.createServer((q,s)=>{ const f=path.join(site,decodeURIComponent(q.url.split('?')[0])); if(!f.startsWith(site)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){ s.writeHead(404); return s.end(); } s.writeHead(200,{'Content-Type':(types[path.extname(f)]||'text/plain')+'; charset=utf-8'}); s.end(fs.readFileSync(f)); }).listen(0);
   const profile=fs.mkdtempSync(path.join(os.tmpdir(),'rpc-')), edge=spawn(EDGE,['--headless=new','--remote-debugging-port=0','--no-first-run','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--user-data-dir='+profile,...args,'about:blank']);
   const pf=path.join(profile,'DevToolsActivePort'); for(let i=0;i<150&&!fs.existsSync(pf);i++) await sleep(100); await sleep(200);
   const dbg=fs.readFileSync(pf,'utf8').split('\n')[0], target=(await (await fetch(`http://127.0.0.1:${dbg}/json`)).json()).find(t=>t.type==='page'), ws=new WebSocket(target.webSocketDebuggerUrl); await new Promise(r=>ws.onopen=r);

@@ -1,0 +1,22 @@
+{
+ "name": "Rishipeetam Vastu Compass",
+ "short_name": "Vastu Compass",
+ "description": "Vastu compass in the browser: 32 padas, 16 zones, camera, map, house plans. Telugu, English, Hindi, Kannada, Tamil.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#06112a",
+ "theme_color": "#06112a",
+ "icons": [
+  {
+   "src": "img/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "img/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

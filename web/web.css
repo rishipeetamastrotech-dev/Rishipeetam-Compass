@@ -1,0 +1,12 @@
+/* only for the website: a phone-sized page in the middle of a wide screen, clear of the browser's bars and the notch */
+html{background:var(--ink)}
+@media screen{
+  body{height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  @media(min-width:600px){
+    html{background:radial-gradient(70% 70% at 50% 40%,var(--glow),transparent),var(--ink)!important}
+    body{--page:min(460px,62vh);width:var(--page);min-width:360px;margin:0 auto;position:relative;transform:translateZ(0);box-shadow:0 0 0 1px var(--line),0 0 80px rgba(0,0,0,.55)}   /* the transform keeps the sheets inside the page */
+    .read.small{transform:translate(calc(50px - max(var(--page),360px)/2),34px) scale(.5)}
+    .lockup{--w:min(300px,64vw)}#gl.flatdial{width:min(420px,calc(100vh - 400px));height:min(420px,calc(100vh - 400px))}
+  }
+}
+#wake{position:fixed;left:50%;bottom:112px;transform:translateX(-50%);z-index:19;white-space:nowrap;min-height:56px;padding:4px 28px 0;font-size:18px}

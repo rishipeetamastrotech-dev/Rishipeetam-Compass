@@ -15,3 +15,9 @@ A WebView app built with the Android SDK tools only. Package `com.rishipeetam.co
 `node tools/testall.mjs <folder>` runs every test (about 45 seconds) and leaves screenshots. `node tools/icon.mjs` redraws the icon.
 
 Texts are written in place as `tt('తెలుగు','English')`. Hindi, Kannada and Tamil come from the table in `app/assets/langs.js`, one line per English phrase; `node tools/calctest.mjs` fails if a phrase has no line there.
+
+## Website
+`node tools/web.mjs` puts the same pages together in `website/`, ready for any https host; `node tools/webtest.mjs <folder>` tests it. `web/web.js` stands in for `MainActivity.java`; true north comes from NOAA's World Magnetic Model (`tools/WMM2025.COF`, good until the end of 2029, checked against `tools/wmm-test.txt`). Edit `app/assets` or `web`, never `website`.
+
+## On another computer
+The tests need Node.js and Microsoft Edge. Building the APK also needs JDK 21, the Android SDK (platform 36, build-tools 36.0.0; set `JAVA_HOME` and `ANDROID_HOME`) and the owner's `keys/` folder, which is not in this repository. Without it `build.sh` makes a new key, and phones refuse that APK as an update.

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="te" data-theme="sapphire">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Rishipeetam Vastu Compass</title>
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="web.css">
+<meta name="description" content="Vastu compass in the browser: 32 padas, 16 zones, camera, map, house plans. Telugu, English, Hindi, Kannada, Tamil.">
+<meta name="theme-color" content="#06112a">
+<meta property="og:title" content="Rishipeetam Vastu Compass">
+<meta property="og:description" content="Vastu compass in the browser: 32 padas, 16 zones, camera, map, house plans. Telugu, English, Hindi, Kannada, Tamil.">
+<meta property="og:type" content="website">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script src="web.js"></script>
+</head>
+<body>
+<div id="splash"><div class="lockup"><i></i><b></b><svg viewBox="0 0 500 140"><text x="137" y="100.9" textLength="324" lengthAdjust="spacingAndGlyphs">ANCIENT WISDOM. MODERN GUIDANCE.</text></svg></div></div>
+<main id="app">
+  <section id="s-compass" class="screen on"></section>
+  <section id="s-ar" class="screen"></section>
+  <section id="s-map" class="screen"></section>
+  <section id="s-plan" class="screen"></section>
+  <section id="s-log" class="screen"></section>
+  <section id="s-contact" class="screen"></section>
+</main>
+<nav id="nav"></nav>
+<div id="shade"></div>
+<div id="sheet" role="dialog" aria-modal="true"></div>
+<div id="toast" role="status"></div>
+<div id="report"></div>
+<script src="lib/leaflet.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
