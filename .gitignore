@@ -1,0 +1,9 @@
+# the signing key and its password must never leave this computer
+keys/
+*.jks
+*.keystore
+password.txt
+
+# made again by tools/build.sh
+build/
+*.idsig

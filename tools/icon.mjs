@@ -1,0 +1,4 @@
+// Makes the launcher icon from the instrument itself: node tools/icon.mjs
+import {open,root} from './browser.mjs'; import fs from 'fs'; const b=await open(); await b.sleep(2600); await b.js(`document.querySelector('[data-m=dir]').click();P.h=0.56;P.lean=0;P.side=0`); await b.sleep(2500);
+const mk=async(f,n,k,bg)=>{ const u=await b.js(`(()=>{rc.view.want.sun=null;const p=rc.view.picture(1200,true),c=document.createElement('canvas');c.width=c.height=${n};const x=c.getContext('2d');x.imageSmoothingQuality='high';${bg?`x.beginPath();x.roundRect(0,0,${n},${n},${n*.22});x.fillStyle='#081630';x.fill();x.clip();`:''}const s=${n*k};x.save();x.beginPath();x.arc(${n/2},${n/2},s*.49,0,7);x.clip();x.drawImage(p,(${n}-s)/2,(${n}-s)/2,s,s);x.restore();return c.toDataURL('image/png')})()`); fs.writeFileSync(root+'/app/res/mipmap-xxxhdpi/'+f,Buffer.from(u.split(',')[1],'base64')); };
+await mk('ic_front.png',432,.72,false); await mk('ic_launcher.png',192,.98,true); b.close();

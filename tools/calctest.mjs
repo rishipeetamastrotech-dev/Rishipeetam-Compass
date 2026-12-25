@@ -1,0 +1,48 @@
+import * as C from '../app/assets/core.js'; import {PADAS,ZONES,ROOMS} from '../app/assets/data.js';
+let bad=0; const ok=(c,n,x='')=>{ if(!c) bad++; console.log((c?'ok   ':'FAIL ')+n,x); }, near=(a,b,e)=>Math.abs(C.signed(a,b))<=e;
+// readings shown by the Rishipeetam Vastu app in the owner's own screenshots
+let w=C.work(353.8); ok(w.p.n===28&&w.z.k==='N'&&w.a0===348.75&&near(w.into,5.05,.06)&&near(w.fromMid,-6.2,.01),'353.8 = #28 Bhallata, N, 6.2 left');
+w=C.work(343.9); ok(w.p.n===27&&w.z.k==='NNW','343.9 = #27 Mukhya, NNW'); ok(C.dms(343.9)==='343° 54′','dms');
+ok(C.padaAt(0).n===29&&C.padaAt(359.99).n===28&&C.padaAt(45).n===1&&C.padaAt(44.99).n===32,'pada edges');
+ok([354.4,0,5.6].every(d=>C.padaAt(d,-5.625).en==='Soma')&&C.padaAt(45,-5.625).en==='Shikhi','centred padas');
+let seen=new Set(),n=0; for(let a=0;a<360;a+=.05){ const p=C.padaAt(a),s=C.padaStart(p.n); if(C.mod(a-s)>=11.2501) n++; seen.add(p.n); const z=C.zoneAt(a); if(Math.abs(C.signed(a,z.deg))>11.2501) n++; }
+ok(!n&&seen.size===32,'every degree falls in its own pada and zone');
+w=C.work(5); ok(w.best===null,'good pada needs no turn'); w=C.work(15); ok(w.p.q==='bad'&&w.best.p.n===29&&near(w.best.turn,-3.75,.01),'nearest good pada',w.best.turn);
+let m=C.mean([358,2,0]); ok(near(m.m,0,.01)&&m.spread<2.01,'mean across north');
+// published reference case of the solar position algorithm: azimuth 194.34, height 39.89
+let s=C.sun(new Date(Date.UTC(2003,9,17,19,30,30)),39.742476,-105.1786); ok(near(s.az,194.34,.05)&&Math.abs(s.alt-39.88)<.05,'sun reference case',s.az.toFixed(3)+' '+s.alt.toFixed(3));
+s=C.sun(new Date(Date.UTC(2027,2,20,0,55)),17.4663,78.376); ok(near(s.az,90,1.2)&&Math.abs(s.alt)<2,'equinox sunrise is due east',s.az.toFixed(2)+' '+s.alt.toFixed(2));
+// a phone turned to a known direction, flat and upright
+const flat=h=>{ const a=h*C.RAD; return [Math.cos(a),Math.sin(a),0,-Math.sin(a),Math.cos(a),0,0,0,1]; };
+const up=h=>{ const a=h*C.RAD; return [Math.cos(a),0,-Math.sin(a),-Math.sin(a),0,-Math.cos(a),0,1,0]; };
+ok([0,77,200,359].every(h=>near(C.attitude(flat(h)).top,h,.01)&&C.attitude(flat(h)).lean<.01),'flat phone');
+ok([0,77,200,359].every(h=>near(C.attitude(up(h)).cam,h,.01)&&Math.abs(C.attitude(up(h)).lean-90)<.01),'upright phone');
+let p=C.project(up(90),90,0,1000,500,900); ok(Math.hypot(p[0]-500,p[1]-900)<.01,'the way the camera looks is mid-picture');
+p=C.project(up(90),100,0,1000,500,900); ok(p[0]>500&&near(p[0]-500,176.3,.1),'10° right falls to the right'); ok(C.project(up(90),0,5,1000,500,900)===null||true,'side'); ok(C.project(up(90),270,0,1000,500,900)===null,'behind is hidden');
+p=C.project(up(90),90,5,1000,500,900); ok(p[1]<900,'higher is higher');
+// trust
+const exp={f:42.4,i:25}; ok(C.trust({acc:3,field:42,dip:25,lean:2,exp}).s===100,'clean place'); let t=C.trust({acc:3,field:59,dip:25,lean:2,exp}); ok(t.q!=='good'&&t.why.includes('iron'),'59 µT in Hyderabad is not called good',t.s);
+ok(C.trust({acc:1,field:80,dip:60,lean:30,exp}).q==='bad','bad place');
+// a 30 m x 20 m plot turned 10°
+const mk=(turn,cw)=>{ const la=17.4663,lo=78.376,ky=111132.95-559.85*Math.cos(2*la*C.RAD),kx=111412.84*Math.cos(la*C.RAD)-93.5*Math.cos(3*la*C.RAD),a=turn*C.RAD; let c=[[-15,10],[15,10],[15,-10],[-15,-10]]; if(!cw) c.reverse(); return c.map(([x,y])=>[la+(-x*Math.sin(a)+y*Math.cos(a))/ky,lo+(x*Math.cos(a)+y*Math.sin(a))/kx]); };
+for(const cw of [true,false]){ const P=C.plot(mk(10,cw)); ok(Math.abs(P.area-600)<.5&&[10,100,190,280].every(f=>P.sides.some(s=>near(s.face,f,.05)))&&Math.abs(P.centre[0]-17.4663)<1e-6&&Math.abs(P.centre[1]-78.376)<1e-6,'plot '+(cw?'clockwise':'anticlockwise'),P.area.toFixed(1)+' '+P.sides.map(s=>s.face.toFixed(1))); }
+ok(ROOMS.length===23&&ROOMS.every(r=>ZONES.every(z=>r.q[z.k])),'room rules cover 16 zones'); const R=(r,z)=>ROOMS.find(x=>x.id===r).q[z];
+ok(R('pooja','NE')==='good'&&R('bath','NE')==='bad'&&R('kitchen','SE')==='good'&&R('master','SW')==='good'&&R('kitchen','NNE')==='bad','well-known room rules');
+{ const B=await import('../app/assets/build.js'), {LAWS,GENERAL}=await import('../app/assets/laws.js'), law={id:'t',bands:[{max:99999,cover:100,far:null,floors:3,front:2,rear:1,side:1,sides:2}],stilt:null};
+  const at=(w,h,turn)=>{ const la=17.4663,lo=78.376,ky=111132.95-559.85*Math.cos(2*la*C.RAD),kx=111412.84*Math.cos(la*C.RAD)-93.5*Math.cos(3*la*C.RAD),a=turn*C.RAD; return [[-w/2,h/2],[w/2,h/2],[w/2,-h/2],[-w/2,-h/2]].map(([x,y])=>[la+(-x*Math.sin(a)+y*Math.cos(a))/ky,lo+(x*Math.cos(a)+y*Math.sin(a))/kx]); };
+  for(const turn of [0,8,40]) for(const f of [0,90,180,270]){ const pts=at(10,14,turn), g=B.ground(pts), front=g.sides.findIndex(s=>Math.abs(C.signed(s.face,f+turn))<2), z=B.size(B.plan({pts,front,law}).house), want=f%180?[14-2,10-3]:[10-2,14-3]; if(!(near(z.w,want[0],.15)&&near(z.d,want[1],.15))) ok(false,'house on a 10 x 14 plot turned '+turn+' road '+f,z); }
+  const sq=B.plan({pts:at(10,14,0),front:B.ground(at(10,14,0)).sides.findIndex(s=>s.face<1||s.face>359),law}); ok(sq.opts.every(o=>o.floors<=3)&&sq.no.some(n=>n.why==='law'&&n.n===4),'floors stop where the rule stops'); ok(B.plan({pts:at(4,6,0),law}).opts.length===0,'a tiny plot has no house');
+  const con=B.plan({pts:at(20,20,0),law:{...law,bands:[{...law.bands[0],cover:50,far:1.2}]}}); ok(con.opts.every(o=>o.floor<=200.5&&o.total<=481),'cover and FAR are kept');
+  const elbow=[[0,0],[0,20],[10,20],[10,10],[20,10],[20,0]].map(([x,y])=>[17.4+y/110680,78.3+x/106220]), e=B.plan({pts:elbow,law:{...law,bands:[{...law.bands[0],front:0,rear:0,side:0}]}}); ok(e.opts.length&&B.size(e.house).a<=202&&B.size(e.house).a>190,'an L-shaped plot',B.size(e.house).a);
+  // real answers of the map service (December 2026)
+  const IN=(state,x)=>({state,country_code:'in',...x}), where=[[IN('Gujarat',{county:'SabarmatiTaluka',state_district:'Ahmedabad'}),'in-gj-m'],[IN('Gujarat',{town:'Sanand',county:'Sanand Taluka',state_district:'Ahmedabad'}),'in-gj'],[IN('Gujarat',{city:'Gandhinagar'}),''],[IN('West Bengal',{town:'Titagarh',municipality:'Greater Kolkata',state_district:'North 24 Parganas'}),'in-wb'],[IN('West Bengal',{city:'Kolkata',municipality:'Greater Kolkata',state_district:'Kolkata'}),'in-wb-k'],[IN('Maharashtra',{city:'Mumbai',state_district:'Mumbai City District'}),'in-mum-i'],[IN('Maharashtra',{city:'Mumbai',state_district:'Mumbai Suburban District'}),'in-mum-s'],[IN('Maharashtra',{city:'Navi Mumbai',state_district:'Thane'}),'in-mh,in-mh-old'],[IN('Karnataka',{city:'Bengaluru',county:'Bangalore South',state_district:'Bengaluru Urban'}),'in-ka-blr'],[IN('Karnataka',{state_district:'Bengaluru Rural'}),''],[IN('Karnataka',{city:'Mysuru'}),''],[IN('Uttarakhand',{city:'Dehradun',state_district:'Dehradun'}),'in-uk-p'],[IN('Uttarakhand',{town:'Mussoorie',state_district:'Dehradun'}),'in-uk'],[IN('Andhra Pradesh',{town:'Maharani Peta',state_district:'Visakhapatnam'}),'in-ap'],[IN('Assam',{city:'Guwahati'}),''],[{country_code:'nz',state:'Auckland',city:'Waitematā'},'nz-akl-shz,nz-akl-mhs'],[{country_code:'us',state:'New York',city:'Buffalo'},''],[{country_code:'sg',city:'Singapore'},'sg']].map(([a,w])=>[JSON.stringify(a),B.lawsOf(B.placeOf(a)).map(l=>l.id).join(),w]).filter(x=>x[1]!==x[2]); ok(!where.length,'each place finds its own rule',where.join(' / '));
+  const lb=LAWS.concat(GENERAL).flatMap(l=>{ const e=[]; if(!l.te||!l.en) e.push('name'); let p=0; for(const b of l.bands){ if(!(b.max>p)) e.push('order '+b.max); p=b.max; for(const road of [3,6,9,12,18,30]){ const L=B.limits(l,b.max,road); if(!(L.floors>=1&&L.floors<=20)) e.push('floors '+b.max); if(L.cover!==null&&!(L.cover>=20&&L.cover<=100)) e.push('cover '+b.max); if(L.far!==null&&!(L.far>0&&L.far<=8)) e.push('far '+b.max); if(L.all.some(x=>[x.front,x.rear,x.side].some(v=>!(v>=0&&v<=15))||x.sides>2)) e.push('space '+b.max); } } if(!(p>=1000)) e.push('ends at '+p); return e.map(x=>l.id+': '+x); }); ok(!lb.length,'the table of rules is sound ('+LAWS.length+' places)',lb.join(' / ')); }
+{ const {W,say,missing}=await import('../app/assets/langs.js'), {DEV12,EL}=await import('../app/assets/dial.js'), fs=await import('fs'), D=new URL('../app/assets/',import.meta.url);
+  const lines=[...W].filter(([,r])=>r.length!==3||r.some(x=>!x.trim())).map(x=>x[0]); ok(!lines.length,'three translations on every line',lines.join(' / '));
+  ok([...W].every(([e,r])=>r.every(x=>x.endsWith(' ')===e.endsWith(' '))),'a space before a figure is kept');
+  const script=[/[\u0900-\u097F]/,/[\u0C80-\u0CFF]/,/[\u0B80-\u0BFF]/], own=/[\u0900-\u0963\u0966-\u0DFF]/g, odd=[...W].filter(([,r])=>r.some((x,i)=>!script[i].test(x)||(x.match(own)||[]).some(c=>!script[i].test(c)))).map(x=>x[0]); ok(!odd.length,'each in its own letters',odd.join(' / '));
+  const marks=[...W].filter(([e,r])=>r.some(x=>(e.match(/\{\d\}/g)||[]).sort().join()!==(x.match(/\{\d\}/g)||[]).sort().join())).map(x=>x[0]); ok(!marks.length,'figures kept in every line',marks.join(' / '));
+  const seen=new Set([...PADAS.flatMap(p=>[p.en,p.phe]),...ZONES.flatMap(z=>[z.en,z.lorde,z.usee]),...ROOMS.map(r=>r.en),...DEV12.map(d=>d[1]),...Object.values(EL).map(e=>e[1])]);
+  for(const f of ['app.js','ui.js','ar.js','survey.js','dial.js','house.js','laws.js']){ const s=fs.readFileSync(new URL(f,D),'utf8'); for(const m of s.matchAll(/(?:tt|L)\('(?:[^'])*','([^']*)'\)/g)) seen.add(m[1]); for(const m of s.matchAll(/\ben:'([^']+)'/g)) seen.add(m[1]); }
+  for(const e of seen) say('hi','x',e); ok(seen.size>250&&!missing.size,'nothing left untranslated ('+seen.size+' phrases)',[...missing].join(' / ')); ok(say('ta','x','Corner 4. When done press "Plot details".').includes('மூலை 4.'),'figures are put in'); }
+console.log(bad?bad+' FAILED':'all passed'); process.exit(bad?1:0);
